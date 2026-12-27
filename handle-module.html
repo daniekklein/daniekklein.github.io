@@ -115,6 +115,22 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content
  .shift-grid{grid-template-columns:1fr}
  .next{padding:36px 20px}
  footer{padding:20px}
+ .hero{grid-template-columns:1fr;gap:36px;padding:110px 20px 40px}
+ .flow-section,.use-photos,.modules-grid,.next{grid-template-columns:1fr;min-height:0}
+ .flow-image,.use-photo{border-right:none;border-bottom:1px solid var(--rule)}
+ .use-photo:last-child{border-bottom:none}
+ .flow-image img,.use-photo img{min-height:0}
+ .use-caption{padding:16px 20px}
+ .flow-text,.modules-header{padding:40px 20px}
+ .module-card,.module-card:nth-last-child(-n+2){border-right:none;border-bottom:1px solid var(--rule)}
+ .module-card:last-child{border-bottom:none}
+ .module-card-text{padding:20px 20px 28px}
+ .beyond-header{padding:40px 20px!important}
+ .beyond-item{padding:32px 20px}
+ .next-label{padding:0 0 20px;border-right:none}
+ .next-link{padding:0;gap:20px}
+ .reveal-left,.reveal-right{transform:translateY(28px)}
+ .reveal-left.visible,.reveal-right.visible{transform:none}
 }
 </style>
 </head>
@@ -228,7 +244,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content
 </div>
 
 <!-- BEYOND -->
-<div style="padding:64px;border-bottom:1px solid var(--rule);">
+<div class="beyond-header" style="padding:64px;border-bottom:1px solid var(--rule);">
 <p class="eyebrow reveal">Voorbij de opdracht</p>
 <h2 class="heading reveal" style="margin-bottom:0;max-width:780px;">Het handvat is een platform.<br>Wat kan er nog meer <em>inklikken?</em></h2>
 </div>

@@ -194,6 +194,24 @@
  .beyond-grid{grid-template-columns:1fr}
  .beyond-item{border-right:none;border-bottom:1px solid var(--rule)}
  footer{padding:20px}
+ .section-problem,.research-top,.process-grid,.section-outcome,.details-grid,.section-reflection,.section-next{grid-template-columns:1fr;min-height:0}
+ .section-label-col{padding:28px 20px 0;border-right:none}
+ .section-label-col .phase{writing-mode:horizontal-tb;transform:none}
+ .section-content-col,.research-text,.outcome-content,.reflection-content,.details-header{padding:40px 20px}
+ .research-text,.outcome-content{border-left:none}
+ .research-image img,.outcome-image img{min-height:0}
+ .stat-row{gap:24px}
+ .stat-number{font-size:30px}
+ .process-header{flex-direction:column;align-items:flex-start;gap:20px;padding:40px 20px}
+ .process-item{border-right:none;border-bottom:1px solid var(--rule)}
+ .process-item:last-child{border-bottom:none}
+ .process-item-text{padding:24px 20px 32px}
+ .detail-card{border-right:none}
+ .video-header{padding:40px 20px!important}
+ .next-label{padding:28px 20px 0;border-right:none}
+ .next-link{padding:20px 20px 36px;gap:20px}
+ .reveal-left,.reveal-right{transform:translateY(28px)}
+ .reveal-left.visible,.reveal-right.visible{transform:none}
 }
 </style>
 </head>
@@ -372,7 +390,7 @@
 
 <!-- VIDEO -->
 <section style="border-bottom:1px solid var(--rule);">
-  <div style="padding:48px 64px;border-bottom:1px solid var(--rule);">
+  <div class="video-header" style="padding:48px 64px;border-bottom:1px solid var(--rule);">
     <p style="font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;" class="reveal">In gebruik</p>
     <h2 style="font-size:clamp(24px,3vw,40px);font-weight:300;letter-spacing:-.02em;line-height:1.15;margin-bottom:0;" class="reveal">Zie het in <em style="font-style:italic;color:var(--mid-grey);">actie.</em></h2>
   </div>
