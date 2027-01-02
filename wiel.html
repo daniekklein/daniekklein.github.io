@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Wielmodule KeepRolling</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"Manrope";src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--bg:#f9f6f0;--ink:#1d1c1a;--soft:#5f5c55;--line:#d5d2c9;--red:#C8392B}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{min-height:100%;display:grid;grid-template-rows:auto minmax(340px,1fr) auto;max-width:1500px;margin:auto}
+header{padding:clamp(18px,3vw,36px) max(4vw,16px) 0}
+h1{margin:0;font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+header p{margin:8px 0 0;font-size:17px;color:var(--soft);max-width:46ch}
+#stage{position:relative;overflow:hidden;min-height:min(50vh,560px)}
+#stage canvas{position:absolute;inset:0;display:block;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+#zoom{position:absolute;right:max(4vw,16px);bottom:8px;display:grid;gap:4px}
+#zoom button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:20px;background:var(--bg)}
+@media(min-width:821px) and (max-width:1100px){#zoom{bottom:auto;top:8px}}
+@media(max-width:820px){#stage{min-height:min(46vh,420px)}main{grid-template-rows:auto auto auto}}
+</style>
+<script>if(self!==top)document.documentElement.classList.add("inbed")</script>
+<style>.inbed main>header{display:none}.inbed main{grid-template-rows:minmax(0,1fr) auto}</style>
+<main>
+<header>
+<h1>Wielmodule</h1>
+<p>Met het wiel eraf is de rem bereikbaar, zonder schroeven.</p>
+</header>
+<div id="stage"><div id="wait">Model laden</div></div>
+<style>
+#panel{padding:0 max(4vw,16px) clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px clamp(24px,5vw,72px);align-items:start}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:2px}
+#steps button{min-height:44px;padding:0;font-weight:500;color:var(--soft)}
+#steps button:first-child{text-align:left}#steps button:last-child{text-align:right}
+#steps [aria-pressed=true]{color:var(--ink);font-weight:600}
+#s{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--red),var(--red)) 0 50%/var(--v,0%) 3px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 3px no-repeat;cursor:pointer}
+#s::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+#s::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--red)}
+#acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#acts button{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:22px;font-weight:500}
+#acts [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rem{border-color:var(--red)!important;color:var(--red);touch-action:none;user-select:none;-webkit-user-select:none}
+#rem.hold{background:var(--red);color:#fff}
+#rem:disabled{opacity:.35;cursor:default}
+#kleur{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+#kleur button{min-height:44px;padding:0;display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+#kleur i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+#kleur [aria-pressed=true]{color:var(--ink);font-weight:500}#kleur [aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:2px}
+#info{min-height:92px}
+#info h2{margin:9px 0 4px;font-size:22px;line-height:1.2;font-weight:600}
+#info p{margin:0;max-width:52ch}
+#chips{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:12px}
+#chips button{min-height:36px;padding:0;color:var(--soft);font-size:15px;border-bottom:2px solid transparent}
+#chips [aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+footer{grid-column:1/-1;font-size:14px;color:var(--soft)}
+@media(max-width:820px){#panel{grid-template-columns:minmax(0,1fr)}#chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#chips button{flex:none;min-height:44px}}
+</style>
+<section id="panel" aria-label="Bediening">
+<div id="kleur" role="group" aria-label="Kleur"><button data-p="ontwerp"><i style="background:linear-gradient(90deg,#3f4a80 50%,#4b4b4c 50%)"></i>Zoals ontworpen</button><button data-p="print"><i style="background:linear-gradient(90deg,#6b4f2f 50%,#dedacf 50%)"></i>Zoals geprint</button></div>
+<div id="balk"><input id="s" type="range" min="0" max="100" step="0.1" value="50" aria-label="Uit elkaar schuiven">
+<div id="steps"><button data-s="0">Gemonteerd</button><button data-s="50">Wiel eraf</button><button data-s="100">Rem open</button></div></div>
+<div id="zoom"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button></div>
+<div id="uitleg"><div id="chips" role="group" aria-label="Onderdelen"></div><div id="info" aria-live="polite"></div></div>
+<div id="acts" hidden><button id="snede" aria-pressed="false">Doorsnede</button><button id="draai" aria-pressed="false">Laat draaien</button><button id="rem" disabled>Houd vast om te remmen</button></div>
+</section>
+<style>
+:root{--red:#d8432b}[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{height:100%;max-width:none}#stage{min-height:0}
+#panel{display:grid;grid-template-columns:1fr minmax(0,460px) 1fr;gap:20px 32px;align-items:center;padding:0 28px 28px}
+#kleur{margin:0;flex-direction:column;gap:0}#kleur button{min-height:36px;font-size:14px;width:max-content}#kleur i{width:18px;height:18px}
+#kleur [aria-pressed=true] i{outline:1.5px solid var(--ink);outline-offset:2px}
+#zoom{position:static;display:flex;justify-content:flex-end;gap:8px}#zoom button{width:40px;height:40px;background:none;border-color:#bbb7ac;font-size:18px}#zoom button:hover{border-color:var(--ink)}
+#s{height:28px;background:radial-gradient(circle,#a9a599 3px,#0000 3.5px) 3px 50%/12px 12px no-repeat,radial-gradient(circle,#a9a599 3px,#0000 3.5px) 50% 50%/12px 12px no-repeat,radial-gradient(circle,#a9a599 3px,#0000 3.5px) calc(100% - 3px) 50%/12px 12px no-repeat,linear-gradient(#bbb7ac,#bbb7ac) 50% 50%/calc(100% - 18px) 1px no-repeat}
+#s::-webkit-slider-thumb{width:18px;height:18px;border:0;box-shadow:none;transition:transform .15s}#s:hover::-webkit-slider-thumb,#s:active::-webkit-slider-thumb{transform:scale(1.25)}
+#s::-moz-range-thumb{width:18px;height:18px;border:0;box-shadow:none}
+#steps{margin:0}#steps button{min-height:32px;font-size:14px;font-weight:400}#steps [aria-pressed=true]{font-weight:500}
+#uitleg{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;text-align:center}
+#chips{justify-content:center;margin:0;gap:0 22px}#info{min-height:58px;margin-top:10px}#info h2{display:none}#info p{margin:0 auto;max-width:60ch;font-size:16px}
+@media(max-width:820px){#panel{grid-template-columns:1fr auto;gap:12px 16px;padding:0 16px 20px}#balk{grid-column:1/-1;order:-1}#uitleg{text-align:left}#chips{justify-content:flex-start;flex-wrap:wrap;overflow:visible;margin:0;padding:0;gap:0 16px}#chips button{min-height:40px}#info{min-height:104px}}
+</style>
+</main>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="wielmodule-model.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// De tekst per onderdeel. Pas hier je eigen verhaal aan.
+const INFO=[
+ {id:'arm',naam:'Wielarm',mesh:['arm','as'],tekst:'Draagt de as van 12 mm. Een vierkant aan de voet van de as houdt het remhuis tegen, zodat dat niet meedraait.'},
+ {id:'huis',naam:'Remhuis',mesh:['huis'],tekst:'Schuift over het vierkant op de as. De remkabel komt binnen door een gaatje van 2 mm.'},
+ {id:'band',naam:'Remband',mesh:['band'],tekst:'Een band van 1 mm dik en 20 mm breed. Trekt de kabel aan, dan klemt hij om de trommel.'},
+ {id:'trommel',naam:'Remtrommel',mesh:['trommel'],tekst:'Draait mee met het wiel via 50 tanden. De remband klemt op het gladde deel erachter.'},
+ {id:'deksel',naam:'Deksel',mesh:['deksel'],tekst:'Sluit met drie nokjes. Druk hem in en draai hem 9 graden, zoals bij een medicijnpotje. Daarna ligt de remband vrij om te vervangen, zonder gereedschap.'},
+ {id:'wiel',naam:'Wiel',mesh:['velg','loop'],tekst:'Schuift van de vertanding af terwijl het remhuis gesloten op de as blijft zitten. Diameter 200 mm.'},
+ {id:'koppeling',naam:'Snelkoppeling',mesh:['koppeling','knop'],tekst:'Het Quick Release-systeem van rollatormerk Topro, met de ontgrendelknop erin. Houd de knop ingedrukt en het wiel schuift van de as.'}];
+// Kleuren: [kleur, ruwheid, metaal]. 'print' is het echte 3D-geprinte model, 'ontwerp' is de rollator uit de renders.
+const PAL={
+ print:{arm:[0x543c22,.5,0],as:[0xdedacf,.5,0],huis:[0xdedacf,.5,0],band:[0xdedacf,.5,0],trommel:[0xd6d2c7,.5,0],deksel:[0xdedacf,.5,0],velg:[0x543c22,.5,0],loop:[0x543c22,.5,0],koppeling:[0x1b1d1f,.4,0],knop:[0xd3241a,.4,0]},
+ ontwerp:{arm:[0x343e70,.45,0],as:[0xb9bcbe,.3,.8],huis:[0x343e70,.45,0],band:[0xe6e2d8,.5,0],trommel:[0xa9adb0,.32,.75],deksel:[0x343e70,.45,0],velg:[0x4b4b4c,.5,0],loop:[0x353535,.8,0],koppeling:[0x242425,.4,0],knop:[0xe5523c,.4,0]}};
+let KLEUR=PAL.print;
+const stage=$('stage'), ren=new THREE.WebGLRenderer({antialias:true,alpha:true,stencil:true});
+ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.0; ren.localClippingEnabled=true;
+stage.prepend(ren.domElement);
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(24,1,10,6000);
+// zachte studio als omgevingslicht
+{const e=new THREE.Scene(); e.background=new THREE.Color(.42,.415,.4);
+ const box=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i*.97),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ box(0,9,2,12,8,2.6);box(-9,3,5,5,9,1.5);box(9,1,4,3,10,1.9);box(0,-8,0,14,14,.35);
+ const pm=new THREE.PMREMGenerator(ren); scene.environment=pm.fromScene(e,.04).texture;}
+const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(-200,500,400); scene.add(sun);
+// geometrie uitpakken
+const raw=Uint8Array.from(atob(MODEL.data),c=>c.charCodeAt(0)).buffer, geo={};
+for(const [k,m] of Object.entries(MODEL.parts)){
+ const q=new Uint16Array(raw,m.p,m.v*3), p=new Float32Array(m.v*3); for(let i=0;i<p.length;i++)p[i]=m.lo[i%3]+q[i]*m.sc[i%3];
+ const n8=new Int8Array(raw,m.n,m.v*3), n=new Float32Array(m.v*3); for(let i=0;i<n.length;i++)n[i]=n8[i]/127;
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('normal',new THREE.BufferAttribute(n,3));
+ g.setIndex(new THREE.BufferAttribute(m.w===4?new Uint32Array(raw,m.t,m.i):new Uint16Array(raw,m.t,m.i),1)); geo[k]=g;}
+const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0), parts={}, mats=[], caps=[], knop=[]; let order=1;
+const snee=c=>c.clone().multiplyScalar(Math.max(c.r,c.g,c.b)<.06?1.8:.62);
+const stenc=(side,op)=>new THREE.MeshBasicMaterial({side,depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:op,stencilZFail:op,stencilZPass:op,clippingPlanes:[clip]});
+const sBack=stenc(THREE.BackSide,THREE.IncrementWrapStencilOp), sFront=stenc(THREE.FrontSide,THREE.DecrementWrapStencilOp);
+for(const it of INFO){
+ const g=new THREE.Group(); scene.add(g); parts[it.id]=g;
+ for(const k of it.mesh){
+  const [c,r,m]=KLEUR[k], col=new THREE.Color(c).convertSRGBToLinear(), mat=new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:m}); mat.userData={c:col.clone(),id:it.id,k};
+  const a=new THREE.Mesh(geo[k],mat); a.userData.id=it.id; a.renderOrder=60; g.add(a); mats.push(mat);
+  const b=new THREE.Mesh(geo[k],sBack), f=new THREE.Mesh(geo[k],sFront); b.renderOrder=f.renderOrder=order; b.visible=f.visible=false; g.add(b,f);
+  const cm=new THREE.MeshStandardMaterial({color:snee(col),roughness:1,envMapIntensity:.7,stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.ReplaceStencilOp,stencilZFail:THREE.ReplaceStencilOp,stencilZPass:THREE.ReplaceStencilOp});
+  cm.userData={c:cm.color.clone(),id:it.id,k,snede:true}; mats.push(cm);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1400,600),cm); pl.renderOrder=order+.1; pl.visible=false; pl.onAfterRender=r=>r.clearStencil(); scene.add(pl);
+  caps.push(b,f,pl); order++; if(k==='knop')knop.push(a,b,f);
+ }}
+const as=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(86,0,0),new THREE.Vector3(1,0,0)]),new THREE.LineDashedMaterial({color:0xC8392B,dashSize:5,gapSize:4,transparent:true,opacity:.6})); scene.add(as);
+// uit elkaar: s van 0 (dicht) via .5 (wiel eraf) naar 1 (rem open)
+const ease=x=>x*x*(3-2*x), T=(s,a,b)=>ease(Math.min(1,Math.max(0,(s-a)/(b-a))));
+let s=.5, goal=.5, spin=0, om=0, wantSpin=false, brake=false, sel='wiel', cut=false, dirty=true;
+const pos=()=>{const x=(id,v)=>parts[id].position.x=v;
+ const w=T(s,.08,.48), u=T(s,.5,1); // eerst knop in, dan wiel en koppeling samen van de as
+ x('koppeling',80*w+182*u); const in_=-4*T(s,0,.07)+4*T(s,.44,.5); for(const m of knop)m.position.y=in_;
+ x('wiel',80*w+118*u);
+ parts.deksel.rotation.x=-9*Math.PI/180*T(s,.5,.58);
+ x('deksel',142*T(s,.57,1)); x('trommel',116*T(s,.62,1)); x('band',80*T(s,.68,1)); x('huis',42*T(s,.74,1));
+ parts.wiel.rotation.x=parts.trommel.rotation.x=spin;
+ const e=parts.koppeling.position.x+58, a=as.geometry.attributes.position; a.setX(1,Math.max(86,e)); a.needsUpdate=true; as.computeLineDistances(); as.visible=e>88;};
+const ctl=new THREE.OrbitControls(cam,ren.domElement); ctl.enableZoom=false; ctl.enablePan=false; ctl.enableDamping=!still; ctl.dampingFactor=.08; ctl.minPolarAngle=.25; ctl.maxPolarAngle=2.7; ren.domElement.style.touchAction='pan-y'; ctl.addEventListener('change',()=>dirty=true);
+let zoom=1; const dir=new THREE.Vector3(.44,.3,1).normalize(); cam.position.copy(dir);
+const view=()=>{const u=T(s,.5,1), w=T(s,.1,.5), asp=cam.aspect;
+ const k=cut?1-T(s,0,.3):0, half=118+26*w+66*u-44*k, hoog=124+12*T(s,.2,.45)+2*u-52*k; const need=Math.max(hoog,half*(asp<1.2?1.42-.25*u:1.08+.17*u)/asp)*zoom;
+ const d=need/Math.tan(cam.fov*Math.PI/360), v=cam.position.clone().sub(ctl.target).normalize();
+ ctl.target.set(50+30*w+(cam.aspect<1.2?78:64)*u-4*k,0,22*(1-u)*(1-k)); cam.position.copy(ctl.target).addScaledVector(v,d);};
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight; ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(w,h,false); ren.domElement.style.width=w+'px'; ren.domElement.style.height=h+'px'; cam.aspect=w/h; cam.updateProjectionMatrix(); dirty=true};
+const ro=new ResizeObserver(size); ro.observe(stage);
+// de namen als 3D-letters: ankerpunt op het onderdeel (x,y,z) en hoogte van de letters
+const TOP={arm:[-3,46,100,72],huis:[32,-30,0,-50],band:[32,19,0,52],trommel:[38,-23,0,-73],deksel:[44,30,0,74],wiel:[61,100,0,112],koppeling:[79,-19,0,-52]}, inkt=new THREE.Color(0x232321).convertSRGBToLinear(), rood=new THREE.Color(0xC8392B).convertSRGBToLinear(), namen={};
+for(const [id,[ax,ay,az,h]] of Object.entries(TOP)){const g=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:inkt.clone(),roughness:.8,envMapIntensity:.5}), a=new THREE.Mesh(geo['t_'+id],m), op=h>0;
+ a.position.set(ax,op?h:h-12.9,az); const y0=op?ay:h+3, y1=op?h-3:ay, b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,y1-y0,6),m); b.position.set(ax,(y0+y1)/2,az);
+ for(const o of[a,b]){o.userData={id,letter:true}; o.renderOrder=70} g.add(a,b); scene.add(g); namen[id]={g,a,m};}
+const VRIJ={arm:[.3,.45],huis:[.3,.45],wiel:[.3,.45],koppeling:[.84,.94],deksel:[.68,.8],trommel:[.76,.88],band:[.84,.95]};
+const letters=()=>{const yaw=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);
+ for(const id in namen){const n=namen[id], k=T(s,...VRIJ[id]); n.g.visible=k>.15; n.g.position.x=parts[id].position.x; n.a.rotation.y=yaw; n.a.scale.setScalar(Math.max(.001,k)); n.g.children[1].scale.y=Math.max(.001,k)}};
+$('chips').innerHTML=INFO.map(i=>`<button data-id="${i.id}">${i.naam}</button>`).join('');
+const pale=new THREE.Color(0xdcd9d0).convertSRGBToLinear();
+const pick=(id,open)=>{sel=id; const it=INFO.find(i=>i.id===id); $('info').innerHTML=`<h2>${it.naam}</h2><p>${it.tekst}</p>`;
+ for(const b of document.querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===id);
+ for(const m of mats){m.color.copy(m.userData.c); if(open&&m.userData.id!==id)m.color.lerp(pale,.8)}
+ for(const k in namen)namen[k].m.color.copy(k===id?rood:inkt); dirty=true};
+const verf=p=>{KLEUR=PAL[p]; for(const m of mats){const [c,ru,me]=KLEUR[m.userData.k], col=new THREE.Color(c).convertSRGBToLinear();
+  if(m.userData.snede)m.userData.c=snee(col); else{m.userData.c=col; m.roughness=ru; m.metalness=me}}
+ for(const b of $('kleur').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.p===p); pick(sel,false)};
+$('kleur').onclick=e=>{const b=e.target.closest('button'); if(b)verf(b.dataset.p)};
+const go=v=>{goal=v; if(still)s=v; if(v>0)stop(); dirty=true};
+const stop=()=>{wantSpin=false; $('draai').setAttribute('aria-pressed',false); $('rem').disabled=true; brake=false};
+$('steps').onclick=e=>{const b=e.target.closest('button'); if(b)go(b.dataset.s/100)};
+$('s').oninput=e=>{stop(); s=goal=e.target.value/100; dirty=true};
+$('snede').onclick=e=>{cut=!cut; e.currentTarget.setAttribute('aria-pressed',cut); caps.forEach(c=>c.visible=cut); mats.forEach(m=>{if(!m.stencilWrite)m.clippingPlanes=cut?[clip]:null; m.needsUpdate=true}); if(cut&&cam.position.z<ctl.target.z){cam.position.z=2*ctl.target.z-cam.position.z} dirty=true};
+$('draai').onclick=()=>{if(wantSpin)return stop(); goal=0; if(still)s=0; wantSpin=true; $('draai').setAttribute('aria-pressed',true); $('rem').disabled=false; dirty=true};
+const hold=b=>{brake=b&&!$('rem').disabled; $('rem').classList.toggle('hold',brake); if(brake)pick('band',cut)};
+$('rem').addEventListener('pointerdown',e=>{e.currentTarget.setPointerCapture(e.pointerId);hold(true)}); for(const t of['pointerup','pointercancel','blur'])$('rem').addEventListener(t,()=>hold(false));
+$('rem').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}}); $('rem').addEventListener('keyup',()=>hold(false)); $('rem').addEventListener('contextmenu',e=>e.preventDefault());
+$('chips').onclick=e=>{const b=e.target.closest('button'); if(b)pick(b.dataset.id,!(b.getAttribute('aria-pressed')==='true'&&mats.some(m=>!m.color.equals(m.userData.c))))};
+$('zin').onclick=()=>{zoom=Math.max(.35,zoom*.8);dirty=true}; $('zout').onclick=()=>{zoom=Math.min(1.6,zoom/.8);dirty=true};
+// tik op een onderdeel
+let down; const ray=new THREE.Raycaster(), cv=ren.domElement;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('click',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return; const r=cv.getBoundingClientRect();
+ ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+ const h=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.id&&(!cut||h.object.userData.letter||h.point.z<=.01)); h?pick(h.object.userData.id,true):pick(sel,false)});
+let last=performance.now(), zicht=true, bezig=false;
+const start=()=>{if(zicht&&!document.hidden&&!bezig){bezig=true;last=performance.now();requestAnimationFrame(tick)}};
+const tick=t=>{if(!zicht||document.hidden){bezig=false;return} const dt=Math.max(0,Math.min(.05,(t-last)/1000)); last=t;
+ if(Math.abs(goal-s)>.0005){s+=Math.sign(goal-s)*Math.min(Math.abs(goal-s),dt*.42); dirty=true}
+ if(wantSpin&&s<.001){om+=((brake?0:3.2)-om)*Math.min(1,dt*(brake?4.5:1.1)); if(om<.01&&brake)om=0} else om=0;
+ if(om){spin+=om*dt; dirty=true} else if(s>0&&spin){spin=0; dirty=true}
+ ctl.update();
+ if(dirty){dirty=false; pos(); view(); cam.lookAt(ctl.target); letters(); ren.render(scene,cam); $('s').value=s*100; $('s').style.setProperty('--v',s*100+'%');
+  for(const b of $('steps').children)b.setAttribute('aria-pressed',Math.abs(b.dataset.s/100-goal)<.01)}
+ requestAnimationFrame(tick)};
+$('wait').remove(); size(); verf('ontwerp'); window.__v={plek:id=>{const v=new THREE.Vector3(); namen[id].a.getWorldPosition(v); v.y+=6; v.project(cam); const q=cv.getBoundingClientRect(); return[q.left+(v.x+1)/2*q.width,q.top+(1-v.y)/2*q.height]},set:(a,o={})=>{s=goal=a;if(o.cut&&!cut)$('snede').click();if(o.pal)verf(o.pal);if(o.sel)pick(o.sel,true);dirty=true}};
+// Alleen tekenen als het wiel in beeld is
+new IntersectionObserver(e=>{zicht=e[e.length-1].isIntersecting;start()}).observe(stage); document.addEventListener('visibilitychange',start);
+start();
+}
+</script>
+</body>
+</html>
